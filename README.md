@@ -28,6 +28,9 @@ Design: https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (variant A chosen; B, 
 - **No goals and no goal ring** (I don't have a goal).
 - **Colours:** not the cream/beige background; pastel and a bit crazy: lavender, bright blue, very pastel pink/rose, also for the background. No yellow.
 - **Font:** Fredoka/Nunito is fine.
+- **Only type and date are required;** everything else is optional (e.g. a walk without km or time, weight lifting with no details). Optional note field for any training.
+- **The capybara reacts to the week:** no trainings = sleeping; only walking/relaxation = in the water; 1 training = training; 2 or more = cheering.
+- Short one-line labels on the tiles (no wrapping).
 
 ## Maybe later
 
@@ -45,3 +48,33 @@ Tested with Tesseract (free OCR, also runs in the browser as tesseract.js) on th
 - **Adidas screenshot:** the small values read correctly (pace 24:11 min/km, speed 2.5 km/h, max 9.6 km/h, elevation, start time 15:54). The big numbers at the top did not, until that strip was cut out, enlarged and turned black-and-white: then `3.89 01:34:12 437` exactly. So: works, with this extra step.
 - **Bike photos:** unreadable (LED digits, glare, angle). Plan: type the two numbers in.
 - **Date/time from the file:** the screenshot had it (16.12.2026 21:34). The bike photos sent through the chat had none, probably removed on the way; to check with the original photos from the phone.
+
+## Built so far: first version (Claude, 16.12.2026)
+
+Prototype, runs locally; not on the server yet (sketch in `deploy/README.md`, not run).
+
+- **Login** with one password (`data/config.json` or env `PASSWORD` + `SECRET`), cookie for 400 days, like biathlonBet.
+- **Types:** Laufen 🏃‍♀️, Velo 🚴‍♀️ (big), Spazieren 🚶‍♀️, Entspannung 🪷, Anderes ✨ (own name). Colours: purple = the app, pink = Laufen, blue = Velo, green = Spazieren + Entspannung, Anderes neutral (dashed).
+- **Laufen / Spazieren:** pick the Adidas screenshot; the browser reads it (tesseract.js, no server, no AI) and fills the form: distance, duration, start time, plus pace, calories, avg/max speed, elevation up/down (all saved). Date from the picture (EXIF) minus "x hours ago"; else the file date. Everything stays editable.
+- **Velo:** type km and time (mm:ss); optional photos as proof (date/time from the photo). Speed = km / time, never from the screen.
+- **Week page** (start): hero with capybara, trainings, km, time, streak («🔥 N Wochen in Serie»), Mo–So strip with emojis, list. **Calendar page:** month ‹ ›, tap a day for its trainings, trainings per week (last 8 weeks), tiles for the month.
+- **Edit / delete:** tap a training. Deleted ones stay in `trainings.json` under `deleted` (safety net); pictures stay in `data/uploads/`.
+- Installable on the home screen (capybara icon).
+
+| Path | What |
+|---|---|
+| `server.js` | the whole server: login, trainings, picture upload, daily backups |
+| `public/app.js` | the page: week, calendar, add/edit |
+| `public/ocr.js` | reads the Adidas screenshot in the browser |
+| `public/style.css`, `capy.svg`, `icon*` | look, capybara, app icon |
+| `data/` | password, `trainings.json`, `uploads/`, `backups/`: **never committed** |
+
+## How to run locally (Claude, 16.12.2026)
+
+```sh
+npm install
+cp config.example.json data/config.json   # then edit: secret (long random), password
+PORT=8020 npm start                        # http://localhost:8020
+```
+
+The OCR files (about 6 MB) load only when a screenshot is picked, then stay cached in the browser.

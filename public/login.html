@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FCE4F0">
+<title>Meine Trainings</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="login">
+<form id="login" autocomplete="on">
+  <img src="/assets/capy.svg" alt="Capybara mit Stirnband">
+  <div class="row">
+    <input id="pw" type="password" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Passwort" placeholder="Passwort" required autofocus>
+    <button type="submit" aria-label="Öffnen">➜</button>
+  </div>
+</form>
+<script>
+  const form = document.getElementById("login");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: document.getElementById("pw").value }),
+    });
+    if (r.ok) return location.reload();
+    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+    document.getElementById("pw").select();
+  });
+</script>
+</body>
+</html>
