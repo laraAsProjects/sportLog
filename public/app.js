@@ -1,6 +1,7 @@
 // The whole page: week (start), calendar, add / edit. Routes in the URL hash:
 //   #/            week          #/kalender     calendar
-//   #/neu         new training  #/training/<id>  change or delete one
+//   #/neu[/<day>] new training  #/training/<id>  change or delete one
+// Tapping a day (week strip or calendar) opens a sheet with that day's trainings.
 "use strict";
 
 const TYPES = {
@@ -15,7 +16,7 @@ const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "A
 const app = document.getElementById("app");
 let trainings = [];
 let calMonth = null; // first day of the month shown in the calendar
-let calDay = null; // selected day (YYYY-MM-DD)
+let backTo = "#/"; // where save / delete / back go: the week or the calendar
 
 // ---------- small helpers ----------
 
@@ -103,11 +104,58 @@ function card(t) {
     ${big ? `<div class="right"><p class="km c-${t.type}">${esc(big)}</p>${det ? `<p class="det">${esc(det)}</p>` : ""}</div>` : ""}
   </a>`;
 }
-// Day bubble: colour of the first training that day, up to two emojis.
+// Day marker: one training = its colour + emoji. Several = the colours split diagonally
+// (up to 3 stripes), no emoji; all of one colour = that colour + a small count badge.
+const CAT_COLOR = { run: "#F9C6DD", bike: "#C4DBFF", calm: "#BDF2DC", other: "#FFFFFF" };
 function dayMark(list) {
-  if (!list.length) return { cls: "none", html: "" };
-  const kinds = [...new Set(list.map((t) => t.type))];
-  return { cls: `bg-${kinds[0]}${kinds.length > 1 ? " multi" : ""}`, html: kinds.slice(0, 2).map((k) => TYPES[k].emoji).join("") };
+  if (!list.length) return { cls: "none", style: "", html: "" };
+  if (list.length === 1) return { cls: `bg-${list[0].type}`, style: "", html: TYPES[list[0].type].emoji };
+  const cats = [...new Set(list.map((t) => TYPES[t.type].cat))];
+  if (cats.length === 1) {
+    return { cls: `bg-${list[0].type} many`, style: "", html: `<span class="badge">${list.length}</span>` };
+  }
+  const cols = cats.slice(0, 3).map((c) => CAT_COLOR[c]);
+  const step = 100 / cols.length;
+  const stops = cols.map((c, i) => `${c} ${Math.round(i * step)}% ${Math.round((i + 1) * step)}%`).join(", ");
+  return { cls: "many split", style: `background: linear-gradient(135deg, ${stops})`, html: "" };
+}
+const dayDesc = (list) => (list.length ? `${list.length} ${list.length === 1 ? "Training" : "Trainings"}: ${list.map(nameOf).join(", ")}` : "kein Training");
+
+// ---------- day sheet (tap on a day: its trainings, edit, add on that day) ----------
+
+function openDay(day) {
+  closeDay();
+  const d = parseDay(day);
+  const list = byDay(day);
+  const row = (t) => {
+    const vals = [t.km ? fmtKm(t.km) : "", t.durationSec ? fmtDur(t.durationSec) : "", fmtSpeed(speedOf(t))].filter(Boolean);
+    const line = [t.time, vals.length ? vals.join(" · ") : "keine weiteren Angaben"].filter(Boolean).join(" · ");
+    return `<a class="srow" href="#/training/${esc(t.id)}">
+      <span class="ic bg-${t.type}" aria-hidden="true">${TYPES[t.type].emoji}</span>
+      <span class="grow"><b>${esc(nameOf(t))}</b><span>${esc(line)}</span>${t.note ? `<span class="snote">${esc(t.note)}</span>` : ""}</span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B3C8F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+    </a>`;
+  };
+  const el = document.createElement("div");
+  el.id = "sheet";
+  el.innerHTML = `<div class="shade" data-close></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="grip" aria-hidden="true"></div>
+      <div class="shead"><h2 id="sheet-title">${WD[(d.getDay() + 6) % 7]} ${d.getDate()}. ${MONTHS[d.getMonth()]}</h2>
+        <button class="round" data-close aria-label="Schliessen"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3C8F" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      ${list.length ? `<p class="shint">Antippen zum Bearbeiten oder Löschen</p>${list.map(row).join("")}` : `<p class="shint">An diesem Tag kein Training.</p>`}
+      <a class="addday" href="#/neu/${day}">+ Training an diesem Tag</a>
+    </section>`;
+  document.body.appendChild(el);
+  el.querySelectorAll("[data-close]").forEach((b) => (b.onclick = closeDay));
+  el.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setTimeout(closeDay)));
+  el.querySelector("button[data-close]").focus();
+  document.addEventListener("keydown", escClose);
+}
+function escClose(e) { if (e.key === "Escape") closeDay(); }
+function closeDay() {
+  document.getElementById("sheet")?.remove();
+  document.removeEventListener("keydown", escClose);
 }
 
 // ---------- week page ----------
@@ -153,8 +201,7 @@ function renderWeek() {
         ${days.map((d, i) => {
           const list = byDay(ymd(d));
           const mk = dayMark(list);
-          const desc = list.length ? list.map(nameOf).join(", ") : "kein Training";
-          return `<div class="d${ymd(d) === todayKey ? " today" : ""}"><span class="l">${WD[i]}</span><div class="dot ${mk.cls}" role="img" aria-label="${esc(`${WD[i]} ${d.getDate()}.: ${desc}`)}">${mk.html}</div></div>`;
+          return `<button class="d${ymd(d) === todayKey ? " today" : ""}" data-day="${ymd(d)}" aria-label="${esc(`${WD[i]} ${d.getDate()}.: ${dayDesc(list)}`)}"><span class="l" aria-hidden="true">${WD[i]}</span><span class="dot ${mk.cls}" style="${mk.style}" aria-hidden="true">${mk.html}</span></button>`;
         }).join("")}
       </section>
       <a class="btn desk-only" href="#/neu">${ICON_PLUS}Training hinzufügen</a>
@@ -167,6 +214,7 @@ function renderWeek() {
   <div class="grow"></div>
   <a class="btn phone-only" href="#/neu">${ICON_PLUS}Training hinzufügen</a>
   <div class="footer"><button class="link" id="logout">Abmelden</button></div>`;
+  app.querySelectorAll("button[data-day]").forEach((b) => (b.onclick = () => openDay(b.dataset.day)));
   document.getElementById("logout").onclick = async () => { await fetch("/logout", { method: "POST" }); location.reload(); };
 }
 
@@ -180,7 +228,6 @@ function renderCalendar() {
   const daysIn = new Date(y, m + 1, 0).getDate();
   const lead = (first.getDay() + 6) % 7;
   const monthKey = `${y}-${pad(m + 1)}`;
-  if (!calDay || !calDay.startsWith(monthKey)) calDay = ymd(now).startsWith(monthKey) ? ymd(now) : null;
 
   let cells = "";
   for (let i = 0; i < lead; i++) cells += `<div class="c blank" aria-hidden="true"></div>`;
@@ -188,9 +235,8 @@ function renderCalendar() {
     const key = `${monthKey}-${pad(d)}`;
     const list = byDay(key);
     const mk = dayMark(list);
-    const cls = ["c", list.length ? mk.cls : "", key === ymd(now) ? "today" : "", key === calDay ? "sel" : ""].join(" ");
-    const desc = list.length ? list.map(nameOf).join(", ") : "kein Training";
-    cells += `<button class="${cls}" data-day="${key}" aria-pressed="${key === calDay}" aria-label="${esc(`${d}. ${MONTHS[m]}: ${desc}`)}"><span class="n">${d}</span><span class="m">${mk.html}</span></button>`;
+    const cls = ["c", list.length ? mk.cls : "", key === ymd(now) ? "today" : ""].join(" ");
+    cells += `<button class="${cls}" style="${mk.style}" data-day="${key}" aria-label="${esc(`${d}. ${MONTHS[m]}: ${dayDesc(list)}`)}"><span class="n" aria-hidden="true">${d}</span><span class="m" aria-hidden="true">${mk.html}</span></button>`;
   }
   for (let i = 0; i < (7 - ((lead + daysIn) % 7)) % 7; i++) cells += `<div class="c blank" aria-hidden="true"></div>`;
 
@@ -214,8 +260,6 @@ function renderCalendar() {
   const inMonth = trainings.filter((t) => t.date.startsWith(monthKey));
   const kmMonth = inMonth.reduce((s, t) => s + (t.km || 0), 0);
   const st = streak();
-  const dayList = calDay ? byDay(calDay) : [];
-  const selD = calDay ? parseDay(calDay) : null;
 
   app.innerHTML = `
   <div class="head left">
@@ -232,8 +276,7 @@ function renderCalendar() {
         </div>
         <div class="grid">${WD.map((w) => `<span class="wd">${w}</span>`).join("")}${cells}</div>
       </section>
-      ${selD ? `<p class="dayhead">${WD[(selD.getDay() + 6) % 7]}, ${selD.getDate()}. ${MONTHS[selD.getMonth()]}</p>
-      <div class="list">${dayList.length ? dayList.map(card).join("") : `<p class="empty">An diesem Tag kein Training.</p>`}</div>` : `<p class="dayhead">Tipp auf einen Tag, um seine Trainings zu sehen.</p>`}
+      <p class="dayhead">Tippe auf einen Tag: Trainings ansehen, ändern oder eins dazufügen.</p>
     </div>
     <div class="col">
       <section class="chart" aria-label="Trainings pro Woche">
@@ -251,7 +294,7 @@ function renderCalendar() {
   </div>`;
   document.getElementById("prev").onclick = () => { calMonth = new Date(y, m - 1, 1); renderCalendar(); };
   document.getElementById("next").onclick = () => { calMonth = new Date(y, m + 1, 1); renderCalendar(); };
-  app.querySelectorAll("button[data-day]").forEach((b) => (b.onclick = () => { calDay = b.dataset.day; renderCalendar(); document.querySelector(".dayhead")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }));
+  app.querySelectorAll("button[data-day]").forEach((b) => (b.onclick = () => openDay(b.dataset.day)));
 }
 
 // ---------- add / edit ----------
@@ -266,8 +309,8 @@ async function fileDate(file) {
   return file.lastModified ? { date: new Date(file.lastModified), src: "file" } : null;
 }
 
-function renderForm(existing) {
-  const t = existing || { type: "run", date: ymd(today()), time: hm(new Date()), km: null, durationSec: null, extras: {}, photos: [], name: "" };
+function renderForm(existing, day) {
+  const t = existing || { type: "run", date: day || ymd(today()), time: day && day !== ymd(today()) ? "" : hm(new Date()), km: null, durationSec: null, extras: {}, photos: [], name: "" };
   const f = {
     type: t.type, name: t.name || "", date: t.date, time: t.time || "", km: t.km != null ? String(t.km) : "",
     dur: t.durationSec ? fmtDur(t.durationSec) : "", note: t.note || "", extras: { ...t.extras }, photos: [...(t.photos || [])],
@@ -312,7 +355,7 @@ function renderForm(existing) {
 
     app.innerHTML = `
     <div class="head left">
-      <a class="round" href="#/" aria-label="Zurück">${ICON_BACK}</a>
+      <a class="round" href="${backTo}" aria-label="Zurück">${ICON_BACK}</a>
       <h1>${existing ? "Training ändern" : "Neues Training"}</h1>
     </div>
     <div class="wide">
@@ -328,7 +371,7 @@ function renderForm(existing) {
           <label>${isScreenshotType() ? "Start" : "Uhrzeit"}<input id="time" type="time" value="${esc(f.time)}"></label>
           <label>Distanz (km)<input id="km" inputmode="decimal" value="${esc(f.km)}" placeholder="${f.type === "bike" ? "7.0" : ""}"></label>
           <label>Dauer<input id="dur" inputmode="text" value="${esc(f.dur)}" placeholder="${f.type === "bike" ? "15:52" : "1:34:12"}" aria-describedby="durhint"><span class="hint" id="durhint">h:mm:ss oder mm:ss</span></label>
-          <label class="full">Notiz (freiwillig)<input id="note" value="${esc(f.note)}" maxlength="200" placeholder="z. B. Krafttraining Beine"></label>
+          <label class="full">Notiz<input id="note" value="${esc(f.note)}" maxlength="200" placeholder="z. B. Krafttraining Beine"></label>
           <p class="hint full formhint">Nur Art und Datum sind nötig, alles andere freiwillig.</p>
           ${sp != null ? `<div class="speed full"><span>Tempo (berechnet)</span><b class="c-${f.type}" id="speed">${esc(fmtSpeed(sp))}</b></div>` : ""}
         </form>
@@ -373,7 +416,7 @@ function renderForm(existing) {
     const del = document.getElementById("del");
     if (del) del.onclick = async () => {
       if (!confirm(`«${nameOf(existing)}» vom ${dateLabel(existing)} löschen?`)) return;
-      try { trainings = (await api("DELETE", `/api/trainings/${existing.id}`)).trainings; toast("Gelöscht"); location.hash = "#/"; }
+      try { trainings = (await api("DELETE", `/api/trainings/${existing.id}`)).trainings; toast("Gelöscht"); location.hash = backTo; }
       catch (e) { error = e.message; draw(); }
     };
   }
@@ -464,7 +507,7 @@ function renderForm(existing) {
       trainings = r.trainings;
       files.forEach((x) => URL.revokeObjectURL(x.url));
       toast(existing ? "Gespeichert" : "Gespeichert, super! 🎉");
-      location.hash = "#/";
+      location.hash = backTo;
     } catch (e) {
       busy = false; error = e.message; draw();
     }
@@ -477,14 +520,17 @@ function renderForm(existing) {
 
 function route() {
   const h = location.hash || "#/";
+  closeDay();
   window.scrollTo(0, 0);
-  if (h === "#/kalender") return renderCalendar();
-  if (h === "#/neu") return renderForm(null);
+  if (h === "#/kalender") { backTo = h; return renderCalendar(); }
+  const n = h.match(/^#\/neu(?:\/(\d{4}-\d{2}-\d{2}))?$/);
+  if (n) return renderForm(null, n[1]);
   const m = h.match(/^#\/training\/([\w-]+)$/);
   if (m) {
     const t = trainings.find((x) => x.id === m[1]);
     if (t) return renderForm(t);
   }
+  backTo = "#/";
   renderWeek();
 }
 window.addEventListener("hashchange", route);

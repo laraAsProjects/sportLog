@@ -57,9 +57,10 @@ Prototype, runs locally; not on the server yet (sketch in `deploy/README.md`, no
 - **Types:** Laufen 🏃‍♀️, Velo 🚴‍♀️ (big), Spazieren 🚶‍♀️, Entspannung 🪷, Anderes ✨ (own name). Colours: purple = the app, pink = Laufen, blue = Velo, green = Spazieren + Entspannung, Anderes neutral (dashed).
 - **Laufen / Spazieren:** pick the Adidas screenshot; the browser reads it (tesseract.js, no server, no AI) and fills the form: distance, duration, start time, plus pace, calories, avg/max speed, elevation up/down (all saved). Date from the picture (EXIF) minus "x hours ago"; else the file date. Everything stays editable.
 - **Velo:** type km and time (mm:ss); optional photos as proof (date/time from the photo). Speed = km / time, never from the screen.
-- **Only type and date are required** (e.g. a walk with nothing else, or «Anderes» without a name); optional «Notiz (freiwillig)» for every type, shown in the list.
+- **Only type and date are required** (e.g. a walk with nothing else, or «Anderes» without a name); optional «Notiz» for every type, shown in the list.
 - **Week page** (start): hero with a capybara that reacts to the week (no trainings: sleeping; only Spazieren/Entspannung: in the water; 1 training: training; 2 or more: cheering), trainings, km, time, streak («🔥 N Wochen in Serie»), Mo–So strip with emojis, list. **Calendar page:** month ‹ ›, tap a day for its trainings, trainings per week (last 8 weeks), tiles «Im <Monat>»: Trainings, Kilometer, 🔥 Wochen.
-- **Edit / delete:** tap a training. Deleted ones stay in `trainings.json` under `deleted` (safety net); pictures stay in `data/uploads/`.
+- **Tap a day** (week strip or calendar): a sheet with that day's trainings (tap one to edit or delete it) and «+ Training an diesem Tag». Days with several trainings show their colours split (up to 3 stripes) without emoji, or one colour with a count badge.
+- **Edit / delete:** tap a training (also in the week list); deleting asks first. Deleted ones stay in `trainings.json` under `deleted` (safety net); pictures stay in `data/uploads/`.
 - Installable on the home screen (capybara icon).
 
 | Path | What |

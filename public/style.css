@@ -75,12 +75,11 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 
 /* ---------- week strip ---------- */
 .strip { background: #fff; border-radius: 22px; padding: 14px 12px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
-.strip .d { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.strip .d { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; border-radius: 12px; }
 .strip .l { font-size: 12px; font-weight: 800; color: var(--muted); }
 .strip .d.today .l { color: var(--btn); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
 .dot { width: 38px; height: 38px; border-radius: 19px; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
 .dot.none { border: 2px dashed #D9D0EE; }
-.dot.multi { font-size: 13px; letter-spacing: -2px; }
 
 /* ---------- training cards ---------- */
 .list { display: flex; flex-direction: column; gap: 12px; }
@@ -186,7 +185,6 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .cal .c .n { font-size: 11px; font-weight: 800; color: var(--muted); }
 .cal .c .m { font-size: 15px; min-height: 15px; }
 .cal .c.today { box-shadow: inset 0 0 0 3px var(--btn); }
-.cal .c.sel { outline: 3px solid var(--run-bar); outline-offset: 1px; }
 .cal .c.blank { background: transparent; }
 .chart { background: #fff; border-radius: 24px; padding: 14px 16px; }
 .chart p.t { margin: 0 0 10px; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; }
@@ -212,8 +210,37 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 
 .cal .c.bg-run { background: var(--run); } .cal .c.bg-bike { background: var(--bike); }
 .cal .c.bg-walk, .cal .c.bg-relax { background: var(--calm); }
-.cal .c.multi .m { font-size: 11px; letter-spacing: -2px; }
 .desk-only { display: none; }
 @media (min-width: 900px) { .desk-only { display: flex; } .phone-only { display: none; } }
 .form .formhint { margin: -4px 0 0; font-size: 13px; font-weight: 500; }
 .form input::placeholder, .extras input::placeholder { color: #A59CBF; }
+
+/* several trainings on one day */
+.dot, .cal .c { position: relative; }
+.badge { position: absolute; right: -4px; bottom: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--btn); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; padding: 0 4px; letter-spacing: 0; }
+.cal .c .badge { right: 2px; bottom: 2px; }
+.cal .c.many .m { min-height: 0; }
+.dot.split, .cal .c.split { box-shadow: inset 0 0 0 1.5px rgba(75, 60, 143, .25); }
+.cal .c.split.today, .cal .c.many.today { box-shadow: inset 0 0 0 3px var(--btn); }
+
+/* day sheet */
+#sheet { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+#sheet .shade { position: absolute; inset: 0; background: rgba(60, 50, 95, .55); }
+.sheet { position: relative; width: 100%; max-width: 520px; max-height: 85vh; overflow: auto; background: var(--bg); border-radius: 28px 28px 0 0;
+  padding: 14px 20px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; animation: up .2s ease-out; }
+@media (min-width: 900px) { #sheet { justify-content: center; } .sheet { border-radius: 28px; } }
+@keyframes up { from { transform: translateY(40px); opacity: .4; } }
+.grip { width: 48px; height: 5px; border-radius: 3px; background: var(--lav); align-self: center; }
+.shead { display: flex; justify-content: space-between; align-items: center; }
+.shead h2 { margin: 0; font-size: 26px; font-weight: 700; }
+.shint { margin: -6px 0 0; font-size: 14px; color: var(--muted); }
+.srow { background: #fff; border-radius: 22px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); }
+.srow:hover { box-shadow: 0 0 0 3px var(--lav); }
+.srow .ic { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.srow .ic.bg-other { border: 2px dashed var(--lav); box-shadow: none; }
+.srow b { display: block; font-weight: 800; font-size: 16px; }
+.srow .grow span { display: block; font-size: 13px; color: var(--muted); }
+.srow .grow .snote { color: var(--text); }
+.addday { height: 54px; border-radius: 27px; border: 2px dashed var(--lav-dark); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--btn);
+  font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px; }
+.addday:hover { background: rgba(255, 255, 255, .6); }
