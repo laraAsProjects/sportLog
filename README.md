@@ -13,11 +13,27 @@ Track my trainings (gym bike and running) and see them in a weekly overview, nic
 - **No AI per entry:** a normal program reads the pictures; I check and save.
 - **Data on my server** (`laraas-web`), a website with a login I can open on phone and laptop.
 - **Code public on GitHub, data only on the server** (like biathlonBet).
-- **Name:** sportLog.
+- **Name:** sportLog, only as the project name: it does not appear in the app (too boring to promote).
+- **Training types:** running and gym bike are the main ones and stay prominent; also possible: another kind of training.
+
+## Design (Lara, 16.12.2026)
+
+Design: https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (variant A chosen; B, bold/dark with a goal ring, dropped).
+
+- **Week page:** keep the week strip showing on which days I trained; emojis instead of letters; nicer pictures or capybaras for running and cycling.
+- **Capybara:** nicer than the first placeholder, like the earlier ones (round 2 uses the cognibara capybara with a headband).
+- **Add page:** fine as it is.
+- **Calendar page:** a calendar, with going back (and forward) by month; keep the streak («Serie»), it motivates.
+- **No goals and no goal ring** (I don't have a goal).
+- **Colours:** not the cream/beige background; pastel and a bit crazy: lavender, bright blue, very pastel pink/rose, also for the background. No yellow.
+- **Font:** Fredoka/Nunito is fine.
+
+## Maybe later
+
+- Plan days ahead, e.g. «next week Monday and Wednesday», shown in the calendar (Lara, 16.12.2026; optional).
 
 ## Open (to decide)
 
-- Design: two variants (Claude, 16.12.): https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (A: sunny and cute; B: bold and colourful).
 - Keep the extra values from the Adidas screenshot (pace, calories, elevation, max speed)? And keep the pictures themselves on the server?
 - Subdomain (e.g. `sportlog.laraas.ch`).
 
