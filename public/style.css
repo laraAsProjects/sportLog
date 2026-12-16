@@ -180,10 +180,11 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .cal .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
 .cal .wd { font-size: 12px; font-weight: 800; color: var(--muted); }
 .cal .c {
-  height: 42px; border-radius: 12px; background: #FBF7FD; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; gap: 2px;
+  height: 48px; border-radius: 12px; background: #FBF7FD; border: 0; padding: 5px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; line-height: 1; gap: 3px;
 }
-.cal .c .n { font-size: 11px; font-weight: 800; color: var(--muted); }
-.cal .c .m { font-size: 15px; min-height: 15px; }
+/* number always at the top, emoji (or count badge) in its own slot below */
+.cal .c .n { font-size: 11px; font-weight: 800; color: var(--muted); height: 12px; line-height: 12px; }
+.cal .c .m { font-size: 16px; height: 20px; line-height: 20px; display: flex; align-items: center; justify-content: center; }
 .cal .c.today { box-shadow: inset 0 0 0 3px var(--btn); }
 .cal .c.blank { background: transparent; }
 .chart { background: #fff; border-radius: 24px; padding: 14px 16px; }
@@ -218,8 +219,7 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 /* several trainings on one day */
 .dot, .cal .c { position: relative; }
 .badge { position: absolute; right: -4px; bottom: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--btn); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; padding: 0 4px; letter-spacing: 0; }
-.cal .c .badge { right: 2px; bottom: 2px; }
-.cal .c.many .m { min-height: 0; }
+.cal .c .badge { position: static; display: inline-block; }
 .dot.split, .cal .c.split { box-shadow: inset 0 0 0 1.5px rgba(75, 60, 143, .25); }
 .cal .c.split.today, .cal .c.many.today { box-shadow: inset 0 0 0 3px var(--btn); }
 
@@ -244,3 +244,5 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .addday { height: 54px; border-radius: 27px; border: 2px dashed var(--lav-dark); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--btn);
   font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px; }
 .addday:hover { background: rgba(255, 255, 255, .6); }
+.hero .relax { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.cal .c.bg-other { padding-top: 3px; } /* dashed border is 2px: keep the number at the same height */

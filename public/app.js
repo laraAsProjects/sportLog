@@ -80,8 +80,10 @@ async function api(method, url, body) {
 }
 
 // Weeks (Monday) with at least one training in a row, up to this week (or last week, if this one is still empty).
+// Entspannung is logged and shown, but it is not a training: not counted, no streak.
+const isTraining = (t) => t.type !== "relax";
 function streak() {
-  const weeks = new Set(trainings.map((t) => ymd(monday(parseDay(t.date)))));
+  const weeks = new Set(trainings.filter(isTraining).map((t) => ymd(monday(parseDay(t.date)))));
   let w = monday(today());
   if (!weeks.has(ymd(w))) w = addDays(w, -7);
   let n = 0;
@@ -161,25 +163,28 @@ function closeDay() {
 // ---------- week page ----------
 
 // The capybara reacts to the week: sleeping, in the water, training, cheering. Always kind.
+// Trainings = everything but Entspannung (Spazieren counts).
 function moodOf(week) {
-  const n = week.length;
-  const count = `${n} ${n === 1 ? "Training" : "Trainings"}`;
-  if (!n) return { capy: "sleepy", alt: "Capybara schläft", big: "Ruhige Woche", sub: "Ausruhen gehört auch dazu" };
-  if (week.every((t) => TYPES[t.type].cat === "calm")) return { capy: "water", alt: "Capybara entspannt im Wasser mit Orange auf dem Kopf", big: "Schön entspannt!", sub: count };
+  const n = week.filter(isTraining).length;
+  if (!week.length) return { capy: "sleepy", alt: "Capybara schläft", big: "Ruhige Woche", sub: "Ausruhen gehört auch dazu" };
+  if (!n) return { capy: "water", alt: "Capybara entspannt im Wasser mit Orange auf dem Kopf", big: "Schön entspannt!", sub: "" };
   if (n === 1) return { capy: "train", alt: "Capybara trainiert mit Stirnband", big: "1 Training!", sub: "" };
-  return { capy: "cheer", alt: "Capybara jubelt", big: `${count}!`, sub: "" };
+  return { capy: "cheer", alt: "Capybara jubelt", big: `${n} Trainings!`, sub: "" };
 }
 
 function renderWeek() {
   const mon = monday(today());
   const days = [...Array(7)].map((_, i) => addDays(mon, i));
   const week = trainings.filter((t) => t.date >= ymd(mon) && t.date <= ymd(days[6])).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const km = week.reduce((s, t) => s + (t.km || 0), 0);
-  const sec = week.reduce((s, t) => s + (t.durationSec || 0), 0);
-  const n = week.length;
+  const done = week.filter(isTraining);
+  const km = done.reduce((s, t) => s + (t.km || 0), 0);
+  const sec = done.reduce((s, t) => s + (t.durationSec || 0), 0);
+  const n = done.length;
+  const relax = week.length - n;
   const st = streak();
   const mood = moodOf(week);
   const sum = [mood.sub, km ? `${km.toFixed(1)} km` : "", sec ? fmtDurWords(sec) : ""].filter(Boolean).join(" · ");
+  const relaxLine = relax ? `${done.length ? "+ " : ""}${relax}× Entspannung` : "";
   const stText = st ? `🔥 ${st} ${st === 1 ? "Woche" : "Wochen"} in Serie` : "🔥 Noch keine Serie";
   const stCheer = st ? (n ? "Weiter so!" : "Noch eins diese Woche?") : "Los geht's!";
   const todayKey = ymd(today());
@@ -193,7 +198,7 @@ function renderWeek() {
       <section class="hero" aria-label="Zusammenfassung">
         <div class="top">
           <div class="pic"><img src="/assets/capy-${mood.capy}.svg" alt="${esc(mood.alt)}"></div>
-          <div><p class="big">${esc(mood.big)}</p>${sum ? `<p class="sum">${esc(sum)}</p>` : ""}</div>
+          <div><p class="big">${esc(mood.big)}</p>${sum ? `<p class="sum">${esc(sum)}</p>` : ""}${relaxLine ? `<p class="relax">🪷 ${esc(relaxLine)}</p>` : ""}</div>
         </div>
         <div class="streak"><b>${esc(stText)}</b><span>${esc(stCheer)}</span></div>
       </section>
@@ -240,11 +245,11 @@ function renderCalendar() {
   }
   for (let i = 0; i < (7 - ((lead + daysIn) % 7)) % 7; i++) cells += `<div class="c blank" aria-hidden="true"></div>`;
 
-  // last 8 weeks, stacked: Laufen, Velo, Spazieren + Entspannung, Anderes (neutral)
+  // last 8 weeks, stacked: Laufen, Velo, Spazieren, Anderes (neutral); Entspannung not counted
   const thisMon = monday(now);
   const weeks = [...Array(8)].map((_, i) => {
     const mon = addDays(thisMon, (i - 7) * 7);
-    const list = trainings.filter((t) => t.date >= ymd(mon) && t.date <= ymd(addDays(mon, 6)));
+    const list = trainings.filter((t) => isTraining(t) && t.date >= ymd(mon) && t.date <= ymd(addDays(mon, 6)));
     const c = { run: 0, bike: 0, calm: 0, other: 0 };
     for (const t of list) c[TYPES[t.type].cat]++;
     return { mon, n: list.length, c, now: i === 7 };
@@ -257,7 +262,7 @@ function renderCalendar() {
       <div class="stack">${seg(w.c.run, "#F48FB8")}${seg(w.c.bike, "#7FAEF5")}${seg(w.c.calm, "#5FD4A8")}${seg(w.c.other, "#fff", "box-shadow:inset 0 0 0 2px #CDBEF5;border-radius:0")}</div>
       <span>${w.mon.getDate()}.${w.mon.getMonth() + 1}</span></div>`).join("");
 
-  const inMonth = trainings.filter((t) => t.date.startsWith(monthKey));
+  const inMonth = trainings.filter((t) => isTraining(t) && t.date.startsWith(monthKey));
   const kmMonth = inMonth.reduce((s, t) => s + (t.km || 0), 0);
   const st = streak();
 
@@ -282,7 +287,7 @@ function renderCalendar() {
       <section class="chart" aria-label="Trainings pro Woche">
         <p class="t">Trainings pro Woche</p>
         <div class="bars">${bars}</div>
-        <div class="legend"><span><i style="background:#F48FB8"></i>Laufen</span><span><i style="background:#7FAEF5"></i>Velo</span><span><i style="background:#5FD4A8"></i>Spazieren und Entspannung</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #CDBEF5"></i>Anderes</span></div>
+        <div class="legend"><span><i style="background:#F48FB8"></i>Laufen</span><span><i style="background:#7FAEF5"></i>Velo</span><span><i style="background:#5FD4A8"></i>Spazieren</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #CDBEF5"></i>Anderes</span></div>
       </section>
       <h2 class="tilehead">Im ${esc(MONTHS[m])}</h2>
       <section class="tiles" aria-label="Zahlen im ${esc(MONTHS[m])}">

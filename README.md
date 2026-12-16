@@ -61,6 +61,7 @@ Prototype, runs locally; not on the server yet (sketch in `deploy/README.md`, no
 - **Velo:** type km and time (mm:ss); optional photos as proof (date/time from the photo). Speed = km / time, never from the screen.
 - **Only type and date are required** (e.g. a walk with nothing else, or «Anderes» without a name); optional «Notiz» for every type, shown in the list.
 - **Week page** (start): hero with a capybara that reacts to the week (no trainings: sleeping; only Spazieren/Entspannung: in the water; 1 training: training; 2 or more: cheering), trainings, km, time, streak («🔥 N Wochen in Serie»), Mo–So strip with emojis, list. **Calendar page:** month ‹ ›, tap a day for its trainings, trainings per week (last 8 weeks), tiles «Im <Monat>»: Trainings, Kilometer, 🔥 Wochen.
+- **What counts as a training:** everything except Entspannung (Spazieren counts). Entspannung is shown (calendar, strip, lists, «+ 1× Entspannung» in the hero) but not counted in bars, tiles, the hero count or the streak; a week with only Entspannung shows the capybara in the water.
 - **Tap a day** (week strip or calendar): a sheet with that day's trainings (tap one to edit or delete it) and «+ Training an diesem Tag». Days with several trainings show their colours split (up to 3 stripes) without emoji, or one colour with a count badge.
 - **Edit / delete:** tap a training (also in the week list); deleting asks first. Deleted ones stay in `trainings.json` under `deleted` (safety net); pictures stay in `data/uploads/`.
 - Installable on the home screen (capybara icon).
