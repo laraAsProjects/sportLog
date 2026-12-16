@@ -97,7 +97,9 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 
 .bg-run { background: var(--run); } .c-run { color: var(--run-text); }
 .bg-bike { background: var(--bike); } .c-bike { color: var(--bike-text); }
-.bg-walk, .bg-relax { background: var(--calm); } .c-walk, .c-relax { color: var(--calm-text); }
+.bg-walk { background: var(--calm); } .c-walk { color: var(--calm-text); }
+/* Entspannung: no colour of its own, just the lotus on white */
+.bg-relax { background: #fff; box-shadow: inset 0 0 0 2px var(--lav-light); } .c-relax { color: var(--muted); }
 .bg-other { background: #fff; box-shadow: inset 0 0 0 2px var(--lav); } .c-other { color: var(--btn); }
 .tr .ic.bg-other { border: 2px dashed var(--lav); box-shadow: none; }
 .dot.bg-other, .cal .c.bg-other { background: #fff; box-shadow: none; border: 2px dashed var(--lav); }
@@ -118,8 +120,8 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 
 /* ---------- add / edit ---------- */
 .types { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.types button { grid-column: span 2; }
-.types button.main { grid-column: span 3; }
+.types button { grid-column: span 3; }
+.types button.main { grid-column: span 2; }
 .types button:not(.main) { height: 60px; border-radius: 18px; font-size: 14px; }
 .types button:not(.main) span { font-size: 20px; }
 .types .bg-other { border: 2px dashed var(--lav) !important; box-shadow: none; }
@@ -132,7 +134,9 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .types button[aria-pressed=true] { border-color: var(--btn); }
 .types .bg-run[aria-pressed=true] { border-color: var(--run-text); }
 .types .bg-bike[aria-pressed=true] { border-color: var(--bike-text); }
-.types .bg-walk[aria-pressed=true], .types .bg-relax[aria-pressed=true] { border-color: var(--calm-text); }
+.types .bg-walk[aria-pressed=true] { border-color: var(--calm-text); }
+.types .bg-relax { box-shadow: inset 0 0 0 2px var(--lav-light); }
+.types .bg-relax[aria-pressed=true] { box-shadow: none; border-color: var(--btn); }
 
 .drop { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 22px; padding: 12px; }
 .drop .thumbs { display: flex; gap: 6px; flex-shrink: 0; }
@@ -210,7 +214,8 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 }
 
 .cal .c.bg-run { background: var(--run); } .cal .c.bg-bike { background: var(--bike); }
-.cal .c.bg-walk, .cal .c.bg-relax { background: var(--calm); }
+.cal .c.bg-walk { background: var(--calm); }
+.cal .c.bg-relax { background: #fff; box-shadow: inset 0 0 0 2px var(--lav-light); }
 .desk-only { display: none; }
 @media (min-width: 900px) { .desk-only { display: flex; } .phone-only { display: none; } }
 .form .formhint { margin: -4px 0 0; font-size: 13px; font-weight: 500; }
@@ -244,5 +249,5 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .addday { height: 54px; border-radius: 27px; border: 2px dashed var(--lav-dark); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--btn);
   font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px; }
 .addday:hover { background: rgba(255, 255, 255, .6); }
-.hero .relax { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .cal .c.bg-other { padding-top: 3px; } /* dashed border is 2px: keep the number at the same height */
+.cal .c.bg-relax.today { box-shadow: inset 0 0 0 3px var(--btn); }

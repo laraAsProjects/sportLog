@@ -7,8 +7,8 @@
 const TYPES = {
   run: { label: "Laufen", emoji: "🏃‍♀️", cat: "run" },
   bike: { label: "Velo", emoji: "🚴‍♀️", cat: "bike" },
-  walk: { label: "Spazieren", emoji: "🚶‍♀️", cat: "calm" },
-  relax: { label: "Entspannung", emoji: "🪷", cat: "calm" },
+  walk: { label: "Spazieren", emoji: "🚶‍♀️", cat: "walk" },
+  relax: { label: "Entspannung", emoji: "🪷", cat: "relax" }, // not a training, no colour of its own
   other: { label: "Anderes", emoji: "✨", cat: "other" },
 };
 const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -108,9 +108,12 @@ function card(t) {
 }
 // Day marker: one training = its colour + emoji. Several = the colours split diagonally
 // (up to 3 stripes), no emoji; all of one colour = that colour + a small count badge.
-const CAT_COLOR = { run: "#F9C6DD", bike: "#C4DBFF", calm: "#BDF2DC", other: "#FFFFFF" };
-function dayMark(list) {
-  if (!list.length) return { cls: "none", style: "", html: "" };
+// Entspannung only shows when there's no training that day (lotus on a neutral ground).
+const CAT_COLOR = { run: "#F9C6DD", bike: "#C4DBFF", walk: "#BDF2DC", other: "#FFFFFF" };
+function dayMark(all) {
+  if (!all.length) return { cls: "none", style: "", html: "" };
+  const list = all.filter(isTraining);
+  if (!list.length) return { cls: "bg-relax", style: "", html: TYPES.relax.emoji };
   if (list.length === 1) return { cls: `bg-${list[0].type}`, style: "", html: TYPES[list[0].type].emoji };
   const cats = [...new Set(list.map((t) => TYPES[t.type].cat))];
   if (cats.length === 1) {
@@ -180,11 +183,9 @@ function renderWeek() {
   const km = done.reduce((s, t) => s + (t.km || 0), 0);
   const sec = done.reduce((s, t) => s + (t.durationSec || 0), 0);
   const n = done.length;
-  const relax = week.length - n;
   const st = streak();
   const mood = moodOf(week);
   const sum = [mood.sub, km ? `${km.toFixed(1)} km` : "", sec ? fmtDurWords(sec) : ""].filter(Boolean).join(" · ");
-  const relaxLine = relax ? `${done.length ? "+ " : ""}${relax}× Entspannung` : "";
   const stText = st ? `🔥 ${st} ${st === 1 ? "Woche" : "Wochen"} in Serie` : "🔥 Noch keine Serie";
   const stCheer = st ? (n ? "Weiter so!" : "Noch eins diese Woche?") : "Los geht's!";
   const todayKey = ymd(today());
@@ -198,7 +199,7 @@ function renderWeek() {
       <section class="hero" aria-label="Zusammenfassung">
         <div class="top">
           <div class="pic"><img src="/assets/capy-${mood.capy}.svg" alt="${esc(mood.alt)}"></div>
-          <div><p class="big">${esc(mood.big)}</p>${sum ? `<p class="sum">${esc(sum)}</p>` : ""}${relaxLine ? `<p class="relax">🪷 ${esc(relaxLine)}</p>` : ""}</div>
+          <div><p class="big">${esc(mood.big)}</p>${sum ? `<p class="sum">${esc(sum)}</p>` : ""}</div>
         </div>
         <div class="streak"><b>${esc(stText)}</b><span>${esc(stCheer)}</span></div>
       </section>
@@ -250,7 +251,7 @@ function renderCalendar() {
   const weeks = [...Array(8)].map((_, i) => {
     const mon = addDays(thisMon, (i - 7) * 7);
     const list = trainings.filter((t) => isTraining(t) && t.date >= ymd(mon) && t.date <= ymd(addDays(mon, 6)));
-    const c = { run: 0, bike: 0, calm: 0, other: 0 };
+    const c = { run: 0, bike: 0, walk: 0, other: 0 };
     for (const t of list) c[TYPES[t.type].cat]++;
     return { mon, n: list.length, c, now: i === 7 };
   });
@@ -259,7 +260,7 @@ function renderCalendar() {
   const seg = (n, color, extra = "") => (n ? `<div style="height:${n * unit}px;background:${color};${extra}"></div>` : "");
   const bars = weeks.map((w) => `<div class="w${w.now ? " now" : ""}" role="img" aria-label="${esc(`Woche ab ${w.mon.getDate()}.${w.mon.getMonth() + 1}.: ${w.n} Trainings`)}">
       <b>${w.n || ""}</b>
-      <div class="stack">${seg(w.c.run, "#F48FB8")}${seg(w.c.bike, "#7FAEF5")}${seg(w.c.calm, "#5FD4A8")}${seg(w.c.other, "#fff", "box-shadow:inset 0 0 0 2px #CDBEF5;border-radius:0")}</div>
+      <div class="stack">${seg(w.c.run, "#F48FB8")}${seg(w.c.bike, "#7FAEF5")}${seg(w.c.walk, "#5FD4A8")}${seg(w.c.other, "#fff", "box-shadow:inset 0 0 0 2px #CDBEF5;border-radius:0")}</div>
       <span>${w.mon.getDate()}.${w.mon.getMonth() + 1}</span></div>`).join("");
 
   const inMonth = trainings.filter((t) => isTraining(t) && t.date.startsWith(monthKey));
@@ -365,7 +366,7 @@ function renderForm(existing, day) {
     </div>
     <div class="wide">
       <div class="col">
-        <div class="types" role="group" aria-label="Art">${typeBtn("run", true)}${typeBtn("bike", true)}${typeBtn("walk")}${typeBtn("relax")}${typeBtn("other")}</div>
+        <div class="types" role="group" aria-label="Art">${typeBtn("run", true)}${typeBtn("bike", true)}${typeBtn("walk", true)}${typeBtn("relax")}${typeBtn("other")}</div>
         ${picture}
         ${existing && f.photos.length ? `<div class="photos" aria-label="Gespeicherte Bilder">${f.photos.map((p) => `<a href="/uploads/${esc(p)}" target="_blank" rel="noopener"><img src="/uploads/${esc(p)}" alt="Gespeichertes Bild öffnen"></a>`).join("")}</div>` : ""}
       </div>
