@@ -95,12 +95,12 @@ const ICON_PLUS = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 2
 
 function card(t) {
   const sp = speedOf(t);
-  const big = t.km ? fmtKm(t.km) : fmtDurWords(t.durationSec);
-  const det = t.km ? [fmtDur(t.durationSec), fmtSpeed(sp)].filter(Boolean).join(" · ") : "";
+  const big = t.km ? fmtKm(t.km) : t.durationSec ? fmtDurWords(t.durationSec) : "";
+  const det = t.km ? [t.durationSec ? fmtDur(t.durationSec) : "", fmtSpeed(sp)].filter(Boolean).join(" · ") : "";
   return `<a class="tr" href="#/training/${esc(t.id)}" style="text-decoration:none;color:inherit">
     <div class="ic bg-${t.type}" aria-hidden="true">${TYPES[t.type].emoji}</div>
-    <div class="mid"><p class="name">${esc(nameOf(t))}</p><p class="when">${esc(dateLabel(t))}</p></div>
-    <div class="right"><p class="km c-${t.type}">${esc(big)}</p>${det ? `<p class="det">${esc(det)}</p>` : ""}</div>
+    <div class="mid"><p class="name">${esc(nameOf(t))}</p><p class="when">${esc(dateLabel(t))}</p>${t.note ? `<p class="note">${esc(t.note)}</p>` : ""}</div>
+    ${big ? `<div class="right"><p class="km c-${t.type}">${esc(big)}</p>${det ? `<p class="det">${esc(det)}</p>` : ""}</div>` : ""}
   </a>`;
 }
 // Day bubble: colour of the first training that day, up to two emojis.
@@ -112,18 +112,28 @@ function dayMark(list) {
 
 // ---------- week page ----------
 
+// The capybara reacts to the week: sleeping, in the water, training, cheering. Always kind.
+function moodOf(week) {
+  const n = week.length;
+  const count = `${n} ${n === 1 ? "Training" : "Trainings"}`;
+  if (!n) return { capy: "sleepy", alt: "Capybara schläft", big: "Ruhige Woche", sub: "Ausruhen gehört auch dazu" };
+  if (week.every((t) => TYPES[t.type].cat === "calm")) return { capy: "water", alt: "Capybara entspannt im Wasser mit Orange auf dem Kopf", big: "Schön entspannt!", sub: count };
+  if (n === 1) return { capy: "train", alt: "Capybara trainiert mit Stirnband", big: "1 Training!", sub: "" };
+  return { capy: "cheer", alt: "Capybara jubelt", big: `${count}!`, sub: "" };
+}
+
 function renderWeek() {
   const mon = monday(today());
   const days = [...Array(7)].map((_, i) => addDays(mon, i));
   const week = trainings.filter((t) => t.date >= ymd(mon) && t.date <= ymd(days[6])).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const km = week.reduce((s, t) => s + (t.km || 0), 0);
-  const sec = week.reduce((s, t) => s + t.durationSec, 0);
+  const sec = week.reduce((s, t) => s + (t.durationSec || 0), 0);
   const n = week.length;
   const st = streak();
-  const big = n ? `${n} Training${n > 1 ? "s" : ""}!` : "Los geht's!";
-  const sum = n ? [km ? `${km.toFixed(1)} km` : "", fmtDurWords(sec)].filter(Boolean).join(" · ") : "Die Woche ist noch frisch";
+  const mood = moodOf(week);
+  const sum = [mood.sub, km ? `${km.toFixed(1)} km` : "", sec ? fmtDurWords(sec) : ""].filter(Boolean).join(" · ");
   const stText = st ? `🔥 ${st} ${st === 1 ? "Woche" : "Wochen"} in Serie` : "🔥 Noch keine Serie";
-  const stCheer = st ? (n ? "weiter so!" : "noch eins diese Woche?") : "los geht's!";
+  const stCheer = st ? (n ? "Weiter so!" : "Noch eins diese Woche?") : "Los geht's!";
   const todayKey = ymd(today());
   app.innerHTML = `
   <div class="head">
@@ -134,8 +144,8 @@ function renderWeek() {
     <div class="col">
       <section class="hero" aria-label="Zusammenfassung">
         <div class="top">
-          <div class="pic"><img src="/assets/capy.svg" alt="Capybara mit Stirnband"></div>
-          <div><p class="big">${esc(big)}</p><p class="sum">${esc(sum)}</p></div>
+          <div class="pic"><img src="/assets/capy-${mood.capy}.svg" alt="${esc(mood.alt)}"></div>
+          <div><p class="big">${esc(mood.big)}</p>${sum ? `<p class="sum">${esc(sum)}</p>` : ""}</div>
         </div>
         <div class="streak"><b>${esc(stText)}</b><span>${esc(stCheer)}</span></div>
       </section>
@@ -231,10 +241,11 @@ function renderCalendar() {
         <div class="bars">${bars}</div>
         <div class="legend"><span><i style="background:#F48FB8"></i>Laufen</span><span><i style="background:#7FAEF5"></i>Velo</span><span><i style="background:#5FD4A8"></i>Spazieren und Entspannung</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #CDBEF5"></i>Anderes</span></div>
       </section>
-      <section class="tiles" aria-label="Zahlen">
-        <div><b>${inMonth.length}</b><span>Trainings im ${esc(MONTHS[m])}</span></div>
-        <div><b>${Math.round(kmMonth * 10) / 10} km</b><span>im ${esc(MONTHS[m])}</span></div>
-        <div><b>🔥 ${st}</b><span>${st === 1 ? "Woche" : "Wochen"} Serie</span></div>
+      <h2 class="tilehead">Im ${esc(MONTHS[m])}</h2>
+      <section class="tiles" aria-label="Zahlen im ${esc(MONTHS[m])}">
+        <div><b>${inMonth.length}</b><span>Trainings</span></div>
+        <div><b>${Math.round(kmMonth * 10) / 10}</b><span>Kilometer</span></div>
+        <div aria-label="Serie: ${st} ${st === 1 ? "Woche" : "Wochen"}"><b>🔥 ${st}</b><span>${st === 1 ? "Woche" : "Wochen"}</span></div>
       </section>
     </div>
   </div>`;
@@ -259,14 +270,13 @@ function renderForm(existing) {
   const t = existing || { type: "run", date: ymd(today()), time: hm(new Date()), km: null, durationSec: null, extras: {}, photos: [], name: "" };
   const f = {
     type: t.type, name: t.name || "", date: t.date, time: t.time || "", km: t.km != null ? String(t.km) : "",
-    dur: t.durationSec ? fmtDur(t.durationSec) : "", extras: { ...t.extras }, photos: [...(t.photos || [])],
+    dur: t.durationSec ? fmtDur(t.durationSec) : "", note: t.note || "", extras: { ...t.extras }, photos: [...(t.photos || [])],
   };
   let files = []; // new pictures, uploaded on save: { file, url }
   let status = null; // { t1, t2, progress }
   let busy = false, error = "";
 
   const isScreenshotType = () => f.type === "run" || f.type === "walk";
-  const kmOptional = () => !(f.type === "run" || f.type === "bike");
 
   function draw() {
     const sp = (() => { const km = parseNum(f.km), s = parseDur(f.dur); return km && s ? km / (s / 3600) : null; })();
@@ -313,11 +323,13 @@ function renderForm(existing) {
       </div>
       <div class="col">
         <form class="form" id="f" novalidate>
-          ${f.type === "other" ? `<label class="full">Was?<input id="name" value="${esc(f.name)}" maxlength="40" placeholder="z. B. Yoga, Schwimmen" required></label>` : ""}
+          ${f.type === "other" ? `<label class="full">Was?<input id="name" value="${esc(f.name)}" maxlength="40" placeholder="z. B. Yoga, Krafttraining"></label>` : ""}
           <label>Datum<input id="date" type="date" value="${esc(f.date)}" required></label>
           <label>${isScreenshotType() ? "Start" : "Uhrzeit"}<input id="time" type="time" value="${esc(f.time)}"></label>
-          <label><span>Distanz (km)${kmOptional() ? ' <span class="hint">optional</span>' : ""}</span><input id="km" inputmode="decimal" value="${esc(f.km)}" placeholder="${f.type === "bike" ? "7.0" : ""}"></label>
+          <label>Distanz (km)<input id="km" inputmode="decimal" value="${esc(f.km)}" placeholder="${f.type === "bike" ? "7.0" : ""}"></label>
           <label>Dauer<input id="dur" inputmode="text" value="${esc(f.dur)}" placeholder="${f.type === "bike" ? "15:52" : "1:34:12"}" aria-describedby="durhint"><span class="hint" id="durhint">h:mm:ss oder mm:ss</span></label>
+          <label class="full">Notiz (freiwillig)<input id="note" value="${esc(f.note)}" maxlength="200" placeholder="z. B. Krafttraining Beine"></label>
+          <p class="hint full formhint">Nur Art und Datum sind nötig, alles andere freiwillig.</p>
           ${sp != null ? `<div class="speed full"><span>Tempo (berechnet)</span><b class="c-${f.type}" id="speed">${esc(fmtSpeed(sp))}</b></div>` : ""}
         </form>
         ${isScreenshotType() ? `<section class="extras">
@@ -342,7 +354,7 @@ function renderForm(existing) {
   function readInputs() {
     const v = (id) => document.getElementById(id)?.value ?? "";
     if (document.getElementById("name")) f.name = v("name");
-    f.date = v("date"); f.time = v("time"); f.km = v("km"); f.dur = v("dur");
+    f.date = v("date"); f.time = v("time"); f.km = v("km"); f.dur = v("dur"); f.note = v("note");
     app.querySelectorAll("[data-x]").forEach((i) => { f.extras[i.dataset.x] = i.value.trim(); });
   }
 
@@ -431,11 +443,9 @@ function renderForm(existing) {
     error = "";
     const km = parseNum(f.km), sec = parseDur(f.dur);
     const bad = [];
-    if (f.type === "other" && !f.name.trim()) bad.push("Name");
     if (!f.date) bad.push("Datum");
-    if (!kmOptional() && !km) bad.push("Distanz");
-    if (f.km.trim() && km == null) bad.push("Distanz (Zahl, z. B. 7.0)");
-    if (!sec) bad.push("Dauer (z. B. 15:52 oder 1:34:12)");
+    if (f.km.trim() && (km == null || km < 0)) bad.push("Distanz (Zahl, z. B. 7.0)");
+    if (f.dur.trim() && !sec) bad.push("Dauer (z. B. 15:52 oder 1:34:12)");
     if (bad.length) { error = `Bitte prüfen: ${bad.join(", ")}`; draw(); return; }
     busy = true; draw();
     try {
@@ -449,7 +459,7 @@ function renderForm(existing) {
       if (isScreenshotType()) {
         for (const [k, v] of Object.entries(f.extras)) if (v !== "" && v != null) extras[k] = ["pace", "startTime", "ago"].includes(k) ? v : parseNum(v);
       }
-      const body = { type: f.type, name: f.name, date: f.date, time: f.time, km, durationSec: sec, extras, photos: [...f.photos, ...uploaded] };
+      const body = { type: f.type, name: f.name, date: f.date, time: f.time, km, durationSec: sec, note: f.note, extras, photos: [...f.photos, ...uploaded] };
       const r = existing ? await api("PUT", `/api/trainings/${existing.id}`, body) : await api("POST", "/api/trainings", body);
       trainings = r.trainings;
       files.forEach((x) => URL.revokeObjectURL(x.url));

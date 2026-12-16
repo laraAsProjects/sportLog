@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 54 190 124" role="img" aria-label="Capybara mit Stirnband">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Capybara schläft" viewBox="12 54 190 124">
 <g transform="translate(-24,4)">
 <rect x="58" y="140" width="17" height="32" rx="8" fill="#7A4B2C"/>
 <rect x="124" y="138" width="16" height="34" rx="8" fill="#7A4B2C"/>
@@ -11,11 +11,11 @@
 <circle cx="127" cy="64" r="4.2" fill="#6A3F24"/>
 <path d="M112,96 C110,72 128,60 150,59 L176,60 C188,61 193,70 193,82 L193,106 C193,116 186,122 176,122 L136,124 C120,124 112,112 112,96Z" fill="#B47B50"/>
 <path d="M178,61 C189,63 193,71 193,83 L193,106 C193,116 186,122 176,122 C182,104 183,80 178,61Z" fill="#9C6640"/>
-<path d="M114,76 C140,64 170,64 193,70" fill="none" stroke="#F06FA8" stroke-width="8" stroke-linecap="round"/>
 <ellipse cx="160" cy="101" rx="9" ry="5" fill="#F09C76" opacity=".7"/>
-<path d="M142.5,83 q5.5,-6 11,0" fill="none" stroke="#22283B" stroke-width="3" stroke-linecap="round"/>
+<path d="M142.5,81 q5.5,5 11,0" fill="none" stroke="#22283B" stroke-width="3" stroke-linecap="round"/>
 <ellipse cx="187" cy="80" rx="2.2" ry="3.6" fill="#22283B"/>
 <path d="M178,112 q5,4 10,0" fill="none" stroke="#22283B" stroke-width="2.6" stroke-linecap="round"/>
 </g>
 </g>
+<text x="150" y="70" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#7A6BB8">z</text><text x="164" y="58" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#7A6BB8">z</text>
 </svg>

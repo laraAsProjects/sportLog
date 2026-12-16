@@ -116,15 +116,13 @@ function cleanTraining(body, old = {}) {
   const type = TYPES_OF_TRAINING.includes(body.type) ? body.type : null;
   if (!type) return [null, "Art fehlt"];
   const name = type === "other" ? cleanText(body.name) : "";
-  if (type === "other" && !name) return [null, "Name fehlt"];
   const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : null;
   if (!date || isNaN(Date.parse(date))) return [null, "Datum fehlt"];
   const time = /^\d{2}:\d{2}$/.test(body.time || "") ? body.time : "";
   const km = num(body.km, 0, 1000);
   if (km === undefined) return [null, "Distanz ungültig"];
-  if ((type === "run" || type === "bike") && !km) return [null, "Distanz fehlt"];
   const durationSec = num(body.durationSec, 1, 48 * 3600);
-  if (!durationSec) return [null, "Dauer fehlt"];
+  if (durationSec === undefined) return [null, "Dauer ungültig"];
   const extras = {};
   for (const k of EXTRA_NUMBERS) {
     const v = num(body.extras?.[k], -100000, 100000);
@@ -137,7 +135,9 @@ function cleanTraining(body, old = {}) {
   const photos = (Array.isArray(body.photos) ? body.photos : [])
     .filter((p) => typeof p === "string" && /^[\w-]+\.(jpg|png|webp|heic|gif)$/.test(p) && fs.existsSync(path.join(UPLOAD_DIR, p)))
     .slice(0, 10);
-  return [{ id: old.id, type, name, date, time, km: km || null, durationSec: Math.round(durationSec), extras, photos, createdAt: old.createdAt }, null];
+  const note = cleanText(body.note, 200);
+  // only type and date are required; everything else may be missing
+  return [{ id: old.id, type, name, date, time, km: km || null, durationSec: durationSec ? Math.round(durationSec) : null, note, extras, photos, createdAt: old.createdAt }, null];
 }
 
 // ---------- responses ----------

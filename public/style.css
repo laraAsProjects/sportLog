@@ -66,7 +66,7 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .hero { background: var(--lav-mid); border-radius: 28px; padding: 18px 18px 16px; box-shadow: 0 8px 0 var(--lav); }
 .hero .top { display: flex; gap: 12px; align-items: center; }
 .hero .pic { width: 128px; height: 104px; border-radius: 24px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.hero .pic img { width: 118px; height: 78px; }
+.hero .pic img { width: 122px; height: 80px; }
 .hero .big { margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; }
 .hero .sum { margin: 6px 0 0; font-weight: 800; font-size: 15px; }
 .streak { margin-top: 14px; background: #fff; border-radius: 16px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -90,6 +90,7 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .tr .mid { flex-grow: 1; min-width: 0; }
 .tr .name { margin: 0; font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tr .when { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.tr .note { margin: 2px 0 0; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tr .right { text-align: right; flex-shrink: 0; }
 .tr .km { margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 22px; }
 .tr .det { margin: 0; font-size: 13px; color: var(--muted); }
@@ -200,7 +201,8 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tiles div { border-radius: 20px; padding: 12px; background: var(--lav-mid); }
 .tiles b { display: block; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 24px; }
-.tiles span { font-size: 12px; font-weight: 800; }
+.tiles span { font-size: 12px; font-weight: 800; white-space: nowrap; }
+.tilehead { margin: 0 0 -8px; font-size: 18px; }
 .dayhead { margin: 0; font-weight: 800; font-size: 15px; color: var(--muted); }
 
 #toast {
@@ -213,3 +215,5 @@ h2 { margin: 2px 0 -6px; font-weight: 600; font-size: 20px; }
 .cal .c.multi .m { font-size: 11px; letter-spacing: -2px; }
 .desk-only { display: none; }
 @media (min-width: 900px) { .desk-only { display: flex; } .phone-only { display: none; } }
+.form .formhint { margin: -4px 0 0; font-size: 13px; font-weight: 500; }
+.form input::placeholder, .extras input::placeholder { color: #A59CBF; }
