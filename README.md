@@ -14,7 +14,8 @@ Track my trainings (gym bike and running) and see them in a weekly overview, nic
 - **Data on my server** (`laraas-web`), a website with a login I can open on phone and laptop.
 - **Code public on GitHub, data only on the server** (like biathlonBet).
 - **Name:** sportLog, only as the project name: it does not appear in the app (too boring to promote).
-- **Training types:** running and gym bike are the main ones and stay prominent; also possible: another kind of training.
+- **Training types:** Laufen 🏃‍♀️ and Velo 🚴‍♀️ are the main ones and stay prominent; also Spazieren 🚶‍♀️, Entspannung 🪷 (wellness, not really training, but good to track) and Anderes ✨.
+- **One colour per concept, no extra colours:** purple = the app (buttons, summary card, streak); pink = running; blue = cycling; green-turquoise = calm (walking and relaxation share it); Anderes = neutral.
 
 ## Design (Lara, 16.12.2026)
 
