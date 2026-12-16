@@ -31,6 +31,7 @@ Design: https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (variant A chosen; B, 
 - **Only type and date are required;** everything else is optional (e.g. a walk without km or time, weight lifting with no details). Optional note field for any training.
 - **The capybara reacts to the week:** no trainings = sleeping; only relaxation = in the water; 1 training = training; 2 or more = cheering (training capybara with confetti, no raised arm).
 - **What counts as a training:** walking yes, relaxation no (not in the weekly bars, training count or streak; still shown in calendar and lists).
+- **Three main trainings (Lara, 16.12.2026):** running (pink), cycling (blue), walking (green). Other ✨ counts, no colour. Relaxation 🪷 is an extra: no colour (only the lotus emoji), not in the summary card, which shows only trainings.
 - **Calendar:** day number always at the top of the cell, emoji or colours below, no overlap.
 - Short one-line labels on the tiles (no wrapping).
 
