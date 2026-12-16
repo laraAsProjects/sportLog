@@ -29,7 +29,9 @@ Design: https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (variant A chosen; B, 
 - **Colours:** not the cream/beige background; pastel and a bit crazy: lavender, bright blue, very pastel pink/rose, also for the background. No yellow.
 - **Font:** Fredoka/Nunito is fine.
 - **Only type and date are required;** everything else is optional (e.g. a walk without km or time, weight lifting with no details). Optional note field for any training.
-- **The capybara reacts to the week:** no trainings = sleeping; only walking/relaxation = in the water; 1 training = training; 2 or more = cheering.
+- **The capybara reacts to the week:** no trainings = sleeping; only relaxation = in the water; 1 training = training; 2 or more = cheering (training capybara with confetti, no raised arm).
+- **What counts as a training:** walking yes, relaxation no (not in the weekly bars, training count or streak; still shown in calendar and lists).
+- **Calendar:** day number always at the top of the cell, emoji or colours below, no overlap.
 - Short one-line labels on the tiles (no wrapping).
 
 ## Maybe later
