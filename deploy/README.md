@@ -1,34 +1,20 @@
-# Deploy sketch: NOT YET RUN
+# sportLog on the server
 
-Status: Claude-Notizen / Recherche, von Lara ungeprüft (16.12.2026)
+Status: Claude-Notizen / Recherche, von Lara ungeprüft (17.12.2026)
 
-Nothing here has been run on the server. It mirrors biathlonBet; before going live, it gets
-added to the shared server setup (`_public/2026-11_website/server/`, see `/workspace/CLAUDE.md`
-"Server for public apps") as one more service + one Caddy block, with a backup first.
+Runs in the shared server setup (`~/server/`, see `/workspace/CLAUDE.md` "Server for public apps") as one more
+service `sportlog` plus one Caddy block, at `https://sportlog.<domain>`. Everything is done by
+`setup-sportlog.sh`; it is safe to run again (backups first, stops with a message, never deletes).
 
-Service for `docker-compose` (sketch):
+1. DNS: an A record `sportlog` → the server IP (like `biathlon`).
+2. On the server:
+   `cd ~/server`, then
+   `curl -fsSLO https://raw.githubusercontent.com/laraAsProjects/sportLog/main/deploy/setup-sportlog.sh && sh setup-sportlog.sh`
+   The first time it asks for the password (hidden).
 
-```yaml
-  trainings:
-    build: https://github.com/laraAsProjects/<repo>.git#main   # repo not created yet
-    restart: unless-stopped
-    volumes:
-      - trainings_data:/data   # config.json (password), trainings.json, uploads/, backups/
-
-volumes:
-  trainings_data:
-```
-
-Caddy block (subdomain still open, see the main README):
-
-```
-<subdomain>.{$DOMAIN} {
-	request_body {
-		max_size 30MB
-	}
-	reverse_proxy trainings:3000
-}
-```
-
-Password: `data/config.json` in the volume (`{"secret": "<long random>", "password": "..."}`)
-or the env vars `PASSWORD` and `SECRET`.
+- **Update** after a code change: the same command again.
+- **New password:** `cd ~/server && sh setup-sportlog.sh --new-password`
+- **Data:** only on the server in `~/server/sportlog-data/` (`config.json` = password + secret, `trainings.json`,
+  `uploads/` = pictures, `backups/` = one copy of `trainings.json` per day, the last 60).
+- **First entries:** put `sportlog-import.tar.gz` (only `trainings.json` + `uploads/`) in the home folder before
+  the run; it is copied in once, only while there are no trainings yet.
