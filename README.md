@@ -54,7 +54,7 @@ Tested with Tesseract (free OCR, also runs in the browser as tesseract.js) on th
 
 ## Built so far: first version (Claude, 16.12.2026)
 
-Prototype, runs locally; not on the server yet (sketch in `deploy/README.md`, not run).
+Live since 17.12.2026 at https://sporti.laraas.ch (see `deploy/README.md`).
 
 - **Login** with one password (`data/config.json` or env `PASSWORD` + `SECRET`), cookie for 400 days, like biathlonBet.
 - **Types:** Laufen 🏃‍♀️, Velo 🚴‍♀️, Spazieren 🚶‍♀️ (the three main ones, big buttons), Entspannung 🪷, Anderes ✨ (own name). Colours: purple = the app, pink = Laufen, blue = Velo, green = Spazieren, Anderes neutral (white with a solid lavender outline, Lara 17.12.), Entspannung no colour (lotus on white).
