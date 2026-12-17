@@ -57,7 +57,7 @@ Tested with Tesseract (free OCR, also runs in the browser as tesseract.js) on th
 Prototype, runs locally; not on the server yet (sketch in `deploy/README.md`, not run).
 
 - **Login** with one password (`data/config.json` or env `PASSWORD` + `SECRET`), cookie for 400 days, like biathlonBet.
-- **Types:** Laufen 🏃‍♀️, Velo 🚴‍♀️, Spazieren 🚶‍♀️ (the three main ones, big buttons), Entspannung 🪷, Anderes ✨ (own name). Colours: purple = the app, pink = Laufen, blue = Velo, green = Spazieren, Anderes neutral (dashed), Entspannung no colour (lotus on white).
+- **Types:** Laufen 🏃‍♀️, Velo 🚴‍♀️, Spazieren 🚶‍♀️ (the three main ones, big buttons), Entspannung 🪷, Anderes ✨ (own name). Colours: purple = the app, pink = Laufen, blue = Velo, green = Spazieren, Anderes neutral (white with a solid lavender outline, Lara 17.12.), Entspannung no colour (lotus on white).
 - **Laufen / Spazieren:** pick the Adidas screenshot; the browser reads it (tesseract.js, no server, no AI) and fills the form: distance, duration, start time, plus pace, calories, avg/max speed, elevation up/down (all saved). Date from the picture (EXIF) minus "x hours ago"; else the file date. Everything stays editable.
 - **Velo:** type km and time (mm:ss); optional photos as proof (date/time from the photo). Speed = km / time, never from the screen.
 - **Only type and date are required** (e.g. a walk with nothing else, or «Anderes» without a name); optional «Notiz» for every type, shown in the list.
