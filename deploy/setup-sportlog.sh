@@ -16,7 +16,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 OVERRIDE=docker-compose.override.yml
 NEW_OVERRIDE=.sportlog-override.new.yml
 NEW_CADDY=.sportlog-Caddyfile.new
-SUB=sportlog          # subdomain of the web address
+SUB=sporti            # subdomain of the web address (the app and its service are still called sportlog)
 DATA=sportlog-data
 IMPORT="$HOME/sportlog-import.tar.gz"
 NEW_PASSWORD=no
@@ -75,7 +75,7 @@ else
     echo "services:" > "$NEW_OVERRIDE"
   fi
   cat >> "$NEW_OVERRIDE" <<'EOF'
-  # sportlog (https://sportlog.<domain>): password, trainings and pictures in ./sportlog-data
+  # sportlog (https://sporti.<domain>): password, trainings and pictures in ./sportlog-data
   sportlog:
     build: https://github.com/laraAsProjects/sportLog.git#main
     restart: unless-stopped
@@ -190,8 +190,8 @@ if grep -qF "$SUB.{\$DOMAIN}" Caddyfile; then HAVE_BLOCK=yes; fi
 if [ "$HAVE_BLOCK" = no ]; then
   cat >> "$NEW_CADDY" <<'EOF'
 
-# sportlog = training log (pictures up to 25 MB)
-sportlog.{$DOMAIN} {
+# sporti = sportlog (training log, pictures up to 25 MB)
+sporti.{$DOMAIN} {
 	request_body {
 		max_size 30MB
 	}
