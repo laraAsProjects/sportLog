@@ -46,6 +46,19 @@ function fmtDurWords(sec) {
 }
 const speedOf = (t) => (t.km && t.durationSec ? t.km / (t.durationSec / 3600) : null);
 const fmtSpeed = (v) => (v == null ? "" : `${v.toFixed(1)} km/h`);
+// Laufen and Spazieren also show the pace (min per km), the value the running app uses (Lara, 17.12.2026)
+const PACE_TYPES = ["run", "walk"];
+function fmtPace(km, sec) {
+  const p = Math.round(sec / km); // seconds per km
+  return `${Math.floor(p / 60)}:${pad(p % 60)} min/km`;
+}
+// short = only one value (pace for Laufen/Spazieren), for the narrow cards on the week page
+function tempoText(type, km, sec, short = false) {
+  if (!km || !sec) return "";
+  const speed = fmtSpeed(km / (sec / 3600));
+  if (!PACE_TYPES.includes(type)) return speed;
+  return short ? fmtPace(km, sec) : `${fmtPace(km, sec)} · ${speed}`;
+}
 // "1:34:12", "15:52" (min:s), "15.52", "45" (min) -> seconds
 function parseDur(s) {
   s = String(s || "").trim().replace(/\s/g, "").replace(/[.,]/g, ":");
@@ -99,7 +112,7 @@ const ICON_PLUS = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 2
 function card(t) {
   const sp = speedOf(t);
   const big = t.km ? fmtKm(t.km) : t.durationSec ? fmtDurWords(t.durationSec) : "";
-  const det = t.km ? [t.durationSec ? fmtDur(t.durationSec) : "", fmtSpeed(sp)].filter(Boolean).join(" · ") : "";
+  const det = t.km ? [t.durationSec ? fmtDur(t.durationSec) : "", tempoText(t.type, t.km, t.durationSec, true)].filter(Boolean).join(" · ") : "";
   return `<a class="tr" href="#/training/${esc(t.id)}" style="text-decoration:none;color:inherit">
     <div class="ic bg-${t.type}" aria-hidden="true">${TYPES[t.type].emoji}</div>
     <div class="mid"><p class="name">${esc(nameOf(t))}</p><p class="when">${esc(dateLabel(t))}</p>${t.note ? `<p class="note">${esc(t.note)}</p>` : ""}</div>
@@ -133,7 +146,7 @@ function openDay(day) {
   const d = parseDay(day);
   const list = byDay(day);
   const row = (t) => {
-    const vals = [t.km ? fmtKm(t.km) : "", t.durationSec ? fmtDur(t.durationSec) : "", fmtSpeed(speedOf(t))].filter(Boolean);
+    const vals = [t.km ? fmtKm(t.km) : "", t.durationSec ? fmtDur(t.durationSec) : "", tempoText(t.type, t.km, t.durationSec)].filter(Boolean);
     const line = [t.time, vals.length ? vals.join(" · ") : "keine weiteren Angaben"].filter(Boolean).join(" · ");
     return `<a class="srow" href="#/training/${esc(t.id)}">
       <span class="ic bg-${t.type}" aria-hidden="true">${TYPES[t.type].emoji}</span>
@@ -379,7 +392,7 @@ function renderForm(existing, day) {
           <label>Dauer<input id="dur" inputmode="text" value="${esc(f.dur)}" placeholder="${f.type === "bike" ? "15:52" : "1:34:12"}" aria-describedby="durhint"><span class="hint" id="durhint">h:mm:ss oder mm:ss</span></label>
           <label class="full">Notiz<input id="note" value="${esc(f.note)}" maxlength="200" placeholder="z. B. Krafttraining Beine"></label>
           <p class="hint full formhint">Nur Art und Datum sind nötig, alles andere freiwillig.</p>
-          ${sp != null ? `<div class="speed full"><span>Tempo (berechnet)</span><b class="c-${f.type}" id="speed">${esc(fmtSpeed(sp))}</b></div>` : ""}
+          ${sp != null ? `<div class="speed full"><span>Tempo (berechnet)</span><b class="c-${f.type}" id="speed">${esc(tempoText(f.type, parseNum(f.km), parseDur(f.dur)))}</b></div>` : ""}
         </form>
         ${isScreenshotType() ? `<section class="extras">
           <p>Weitere Werte (werden mitgespeichert)</p>
@@ -410,7 +423,7 @@ function renderForm(existing, day) {
   function wire() {
     app.querySelectorAll("[data-type]").forEach((b) => (b.onclick = () => { readInputs(); f.type = b.dataset.type; status = null; draw(); }));
     // live speed
-    for (const id of ["km", "dur"]) document.getElementById(id).addEventListener("input", () => { readInputs(); const el = document.getElementById("speed"); const km = parseNum(f.km), s = parseDur(f.dur); if (el && km && s) el.textContent = fmtSpeed(km / (s / 3600)); else if (!el && km && s) { draw(); document.getElementById(id).focus(); const i = document.getElementById(id); i.setSelectionRange(i.value.length, i.value.length); } });
+    for (const id of ["km", "dur"]) document.getElementById(id).addEventListener("input", () => { readInputs(); const el = document.getElementById("speed"); const km = parseNum(f.km), s = parseDur(f.dur); if (el && km && s) el.textContent = tempoText(f.type, km, s); else if (!el && km && s) { draw(); document.getElementById(id).focus(); const i = document.getElementById(id); i.setSelectionRange(i.value.length, i.value.length); } });
     app.querySelectorAll("[data-rm-old]").forEach((b) => (b.onclick = () => { readInputs(); f.photos.splice(Number(b.dataset.rmOld), 1); draw(); }));
     app.querySelectorAll("[data-rm-new]").forEach((b) => (b.onclick = () => { readInputs(); URL.revokeObjectURL(files[Number(b.dataset.rmNew)].url); files.splice(Number(b.dataset.rmNew), 1); draw(); }));
     const shot = document.getElementById("shot");
