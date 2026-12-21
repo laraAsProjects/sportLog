@@ -42,7 +42,7 @@ Design: https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (variant A chosen; B, 
 ## Open (to decide)
 
 - Keep the extra values from the Adidas screenshot (pace, calories, elevation, max speed)? And keep the pictures themselves on the server?
-- Subdomain (e.g. `sportlog.laraas.ch`).
+- Subdomain.
 
 ## Test: can a free program read the pictures? (Claude, 16.12.2026)
 
@@ -54,7 +54,7 @@ Tested with Tesseract (free OCR, also runs in the browser as tesseract.js) on th
 
 ## Built so far: first version (Claude, 16.12.2026)
 
-Live since 17.12.2026 at https://sporti.laraas.ch (see `deploy/README.md`).
+Live since 17.12.2026 (address: only in the owner's private notes; setup: `deploy/README.md`).
 
 - **Login** with one password (`data/config.json` or env `PASSWORD` + `SECRET`), cookie for 400 days, like biathlonBet.
 - **Types:** Laufen 🏃‍♀️, Velo 🚴‍♀️, Spazieren 🚶‍♀️ (the three main ones, big buttons), Entspannung 🪷, Anderes ✨ (own name). Colours: purple = the app, pink = Laufen, blue = Velo, green = Spazieren, Anderes neutral (white with a solid lavender outline, Lara 17.12.), Entspannung no colour (lotus on white).
