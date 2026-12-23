@@ -19,7 +19,7 @@ Track my trainings (gym bike and running) and see them in a weekly overview, nic
 
 ## Design (Lara, 16.12.2026)
 
-Design: https://claude.ai/artifact/BCgmyUVcZeaShMNF9GyVUn (variant A chosen; B, bold/dark with a goal ring, dropped).
+Design: variant A chosen; B, bold/dark with a goal ring, dropped (design page removed 23.12.2026).
 
 - **Week page:** keep the week strip showing on which days I trained; emojis instead of letters; nicer pictures or capybaras for running and cycling.
 - **Capybara:** nicer than the first placeholder, like the earlier ones (round 2 uses the cognibara capybara with a headband).
